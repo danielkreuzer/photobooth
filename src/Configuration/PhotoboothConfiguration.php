@@ -291,7 +291,7 @@ class PhotoboothConfiguration implements ConfigurationInterface
             ->children()
                 ->booleanNode('enabled')->defaultValue(true)->end()
                 ->scalarNode('url')->defaultValue('')->end()
-                ->booleanNode('append_filename')->defaultValue(true)->end()
+                ->booleanNode('append_filename')->defaultValue(false)->end()
                 ->booleanNode('custom_text')->defaultValue(false)->end()
                 ->scalarNode('text')->defaultValue('')->end()
                 ->enumNode('result')
@@ -792,6 +792,7 @@ class PhotoboothConfiguration implements ConfigurationInterface
                 ->booleanNode('extend_by_frame')->defaultValue(false)->end()
                 ->booleanNode('simpleExec')->defaultValue(true)->end()
                 ->booleanNode('bsm')->defaultValue(true)->end()
+                ->booleanNode('position_before_countdown')->defaultValue(true)->end()
             ->end();
     }
 

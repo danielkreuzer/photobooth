@@ -1401,6 +1401,11 @@ return [
             'name' => 'preview[asBackground]',
             'value' => $config['preview']['asBackground'],
         ],
+        'preview_position_before_countdown' => [
+            'type' => 'checkbox',
+            'name' => 'preview[position_before_countdown]',
+            'value' => $config['preview']['position_before_countdown'],
+        ],
         'preview_showFrame' => [
             'type' => 'checkbox',
             'name' => 'preview[showFrame]',

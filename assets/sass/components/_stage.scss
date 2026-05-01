@@ -143,5 +143,28 @@
     &--success {
       color: var(--success-color);
     }
+    &--positioning {
+      bottom: 4rem;
+      top: auto;
+      translate: -50% 0;
+      font-size: 2rem;
+      padding: 1rem 2rem;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      border-radius: 0.75rem;
+      width: auto;
+      max-width: calc(100% - 4rem);
+      animation: positioning-pulse 1.6s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes positioning-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
   }
 }
