@@ -11,6 +11,7 @@ use Photobooth\Service\LoggerService;
 use Photobooth\Service\PrintManagerService;
 use Photobooth\Service\RemoteStorageService;
 use Photobooth\Utility\PathUtility;
+use Photobooth\Utility\RemoteFrameUtility;
 
 header('Content-Type: application/json');
 
@@ -95,7 +96,11 @@ if (!file_exists($vars['printFile'])) {
         }
 
         if ($config['print']['print_frame']) {
-            $imageHandler->framePath = $config['print']['frame'];
+            $imageHandler->framePath = RemoteFrameUtility::resolve(
+                $config['print']['frame'],
+                $config['print']['frame_remote_url'] ?? '',
+                'print'
+            );
             $imageHandler->frameExtend = false;
             $source = $imageHandler->applyFrame($source);
             if (!$source instanceof \GdImage) {

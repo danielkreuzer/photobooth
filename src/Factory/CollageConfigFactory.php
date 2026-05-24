@@ -5,6 +5,7 @@ namespace Photobooth\Factory;
 use Photobooth\Dto\CollageConfig;
 use Photobooth\Enum\CollageLayoutEnum;
 use Photobooth\Utility\PathUtility;
+use Photobooth\Utility\RemoteFrameUtility;
 
 class CollageConfigFactory
 {
@@ -16,7 +17,11 @@ class CollageConfigFactory
             : (string) $config['collage']['layout'];
         $collageConfig->collageResolution = (int) substr($config['collage']['resolution'], 0, -3);
         $collageConfig->collageBackgroundColor = $config['collage']['background_color'];
-        $collageConfig->collageFrame = $config['collage']['frame'];
+        $collageConfig->collageFrame = RemoteFrameUtility::resolve(
+            $config['collage']['frame'],
+            $config['collage']['frame_remote_url'] ?? '',
+            'collage'
+        );
         $collageConfig->collageTakeFrame = $config['collage']['take_frame'];
         $collageConfig->collagePlaceholder = $config['collage']['placeholder'];
         // If a placeholder is set, decrease the value by 1 in order to reflect array counting at 0
