@@ -14,6 +14,7 @@ use Photobooth\Service\LoggerService;
 use Photobooth\Service\RemoteStorageService;
 use Photobooth\Utility\ImageUtility;
 use Photobooth\Utility\PathUtility;
+use Photobooth\Utility\RemoteFrameUtility;
 
 header('Content-Type: application/json');
 
@@ -117,10 +118,26 @@ try {
         if (!$vars['isChroma']) {
             if ($vars['isCollage'] && $vars['fileName'] != $vars['singleImageFile']) {
                 $vars['editSingleCollage'] = true;
-                $imageHandler->framePath = $config['collage']['take_frame'] === 'always' ? $config['collage']['frame'] : $config['picture']['frame'];
+                if ($config['collage']['take_frame'] === 'always') {
+                    $imageHandler->framePath = RemoteFrameUtility::resolve(
+                        $config['collage']['frame'],
+                        $config['collage']['frame_remote_url'] ?? '',
+                        'collage'
+                    );
+                } else {
+                    $imageHandler->framePath = RemoteFrameUtility::resolve(
+                        $config['picture']['frame'],
+                        $config['picture']['frame_remote_url'] ?? '',
+                        'picture'
+                    );
+                }
             } else {
                 $vars['editSingleCollage'] = false;
-                $imageHandler->framePath = $config['picture']['frame'];
+                $imageHandler->framePath = RemoteFrameUtility::resolve(
+                    $config['picture']['frame'],
+                    $config['picture']['frame_remote_url'] ?? '',
+                    'picture'
+                );
             }
 
             if (!$vars['isCollage'] || $vars['editSingleCollage']) {

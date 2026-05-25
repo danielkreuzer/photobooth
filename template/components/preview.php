@@ -1,12 +1,25 @@
 <?php
 
 use Photobooth\Service\LanguageService;
+use Photobooth\Utility\RemoteFrameUtility;
 
 $languageService = LanguageService::getInstance();
 $previewFlipClass = $config['preview']['flip'];
 $previewStyleClass = $config['preview']['style'];
-$previewShowPictureFrame = $config['preview']['showFrame'] && !empty($config['picture']['frame']);
-$previewShowCollageFrame = $config['preview']['showFrame'] && !empty($config['collage']['frame']);
+$pictureFrameSrc = RemoteFrameUtility::resolveForUrl(
+    $config['picture']['frame'],
+    $config['picture']['frame_remote_url'] ?? '',
+    'picture'
+);
+$collageFrameSrc = RemoteFrameUtility::resolveForUrl(
+    $config['collage']['frame'],
+    $config['collage']['frame_remote_url'] ?? '',
+    'collage'
+);
+$previewShowPictureFrame = $config['preview']['showFrame']
+    && (!empty($config['picture']['frame']) || !empty($config['picture']['frame_remote_url'] ?? ''));
+$previewShowCollageFrame = $config['preview']['showFrame']
+    && (!empty($config['collage']['frame']) || !empty($config['collage']['frame_remote_url'] ?? ''));
 $extendPreviewAsPicture = $config['preview']['showFrame'] && $config['picture']['extend_by_frame'] && $config['preview']['extend_by_frame'];
 $l = $t = $r = $b = 0;
 $x = !empty($config['preview']['videoWidth']) ? $config['preview']['videoWidth'] : 1280;
@@ -49,10 +62,10 @@ echo '<div id="preview--none">' . $languageService->translate('no_preview') . '<
 echo '</div></div>';
 
 if ($previewShowPictureFrame) {
-    echo '<img id="previewframe--picture" class="' . $previewFlipClass . '" src="' . $config['picture']['frame'] . '" alt="pictureFrame" />';
+    echo '<img id="previewframe--picture" class="' . $previewFlipClass . '" src="' . $pictureFrameSrc . '" alt="pictureFrame" />';
 }
 if ($previewShowCollageFrame) {
-    echo '<img id="previewframe--collage" class="' . $previewFlipClass . '" src="' . $config['collage']['frame'] . '" alt="collageFrame" />';
+    echo '<img id="previewframe--collage" class="' . $previewFlipClass . '" src="' . $collageFrameSrc . '" alt="collageFrame" />';
 }
 
 echo '</div>';

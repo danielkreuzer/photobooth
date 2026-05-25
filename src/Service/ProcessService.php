@@ -28,7 +28,13 @@ class ProcessService
                 'command' => $config['commands']['nodebin'] . ' ' . PathUtility::getAbsolutePath('resources/js/sync-to-drive.js'),
                 'enabled' => ($config['synctodrive']['enabled']),
                 'killSignal' => 15,
-            ])
+            ]),
+            ProcessFactory::fromConfig([
+                'name' => 'synctoonedrive',
+                'command' => $config['commands']['nodebin'] . ' ' . PathUtility::getAbsolutePath('resources/js/sync-to-onedrive.js'),
+                'enabled' => ($config['synctoonedrive']['enabled']),
+                'killSignal' => 15,
+            ]),
         ];
     }
 

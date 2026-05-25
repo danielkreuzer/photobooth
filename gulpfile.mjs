@@ -68,7 +68,7 @@ gulp.task('js', function () {
     .src('./assets/js/**/*.js')
     .pipe(babel({
       presets: ['@babel/env'],
-      ignore: ['assets/js/sync-to-drive.js', 'assets/js/remotebuzzer-server.js']
+      ignore: ['assets/js/sync-to-drive.js', 'assets/js/sync-to-onedrive.js', 'assets/js/remotebuzzer-server.js']
     }))
     .pipe(gulp.dest('./resources/js'));
 });
@@ -89,7 +89,7 @@ gulp.task('js-admin', function () {
     .pipe(concat('main.admin.js'))
     .pipe(babel({
       presets: ['@babel/env'],
-      ignore: ['assets/js/sync-to-drive.js', 'assets/js/remotebuzzer-server.js']
+      ignore: ['assets/js/sync-to-drive.js', 'assets/js/sync-to-onedrive.js', 'assets/js/remotebuzzer-server.js']
     }))
     .pipe(gulp.dest('./resources/js'));
 });

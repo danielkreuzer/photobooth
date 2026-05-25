@@ -408,6 +408,31 @@ const photoBooth = (function () {
             });
     };
 
+    api.waitForPositioningTap = () => {
+        return new Promise((resolve) => {
+            loaderMessage.html(photoboothTools.getTranslation('positioningHint'));
+            loaderMessage.addClass('stage-message--positioning');
+
+            const cleanupAndResolve = (event) => {
+                if (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                loaderMessage.empty();
+                loaderMessage.removeClass('stage-message--positioning');
+                $(document).off('click.positioning touchend.positioning keydown.positioning');
+                resolve();
+            };
+
+            $(document).on('click.positioning touchend.positioning', cleanupAndResolve);
+            $(document).on('keydown.positioning', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    cleanupAndResolve(event);
+                }
+            });
+        });
+    };
+
     api.thrill = async (photoStyle, retry = 0) => {
         if (api.takingPic) {
             photoboothTools.console.logDev('ERROR: Taking picture in progress already!');
@@ -491,6 +516,10 @@ const photoBooth = (function () {
 
         startPage.removeClass('stage--active');
         loader.addClass('stage--active');
+
+        if (config.preview.position_before_countdown && retry === 0) {
+            await api.waitForPositioningTap();
+        }
 
         if (config.get_request.countdown) {
             let getMode;
@@ -1098,7 +1127,7 @@ const photoBooth = (function () {
 
         const qrHelpText = config.qr.custom_text
             ? config.qr.text
-            : photoboothTools.getTranslation('qrHelp') + '<br><b>' + config.webserver.ssid + '</b>';
+            : photoboothTools.getTranslation('qrHelp');
         const text = document.createElement('p');
         text.innerHTML = qrHelpText;
         body.appendChild(text);
@@ -1446,6 +1475,63 @@ const photoBooth = (function () {
                 } else {
                     photoboothTools.overlay.showError(photoboothTools.getTranslation('error'));
                 }
+                setTimeout(function () {
+                    photoboothTools.overlay.close();
+                }, 2000);
+            }
+        });
+    });
+
+    const printerRecoverButton = $('.printer-recover-button');
+    let printerStatusInterval = null;
+
+    const checkPrinterStatus = function () {
+        if (!printerRecoverButton.length) {
+            return;
+        }
+        $.ajax({
+            method: 'GET',
+            url: environment.publicFolders.api + '/printerStatus.php',
+            dataType: 'json',
+            success: (data) => {
+                if (data.enabled && data.paused) {
+                    printerRecoverButton.removeClass('hidden');
+                } else {
+                    printerRecoverButton.addClass('hidden');
+                }
+            },
+            error: () => {
+                printerRecoverButton.addClass('hidden');
+            }
+        });
+    };
+
+    if (printerRecoverButton.length) {
+        checkPrinterStatus();
+        printerStatusInterval = setInterval(checkPrinterStatus, 30000);
+    }
+
+    printerRecoverButton.on('click', function (e) {
+        e.preventDefault();
+        photoboothTools.overlay.showWaiting(photoboothTools.getTranslation('wait_message'));
+        $.ajax({
+            method: 'POST',
+            url: environment.publicFolders.api + '/printerResume.php',
+            dataType: 'json',
+            success: (data) => {
+                if (data.success) {
+                    photoboothTools.overlay.showSuccess(photoboothTools.getTranslation('printerResumed'));
+                    printerRecoverButton.addClass('hidden');
+                } else {
+                    photoboothTools.overlay.showError(photoboothTools.getTranslation('printerResumeError'));
+                }
+                setTimeout(function () {
+                    photoboothTools.overlay.close();
+                    checkPrinterStatus();
+                }, 2000);
+            },
+            error: () => {
+                photoboothTools.overlay.showError(photoboothTools.getTranslation('error'));
                 setTimeout(function () {
                     photoboothTools.overlay.close();
                 }, 2000);

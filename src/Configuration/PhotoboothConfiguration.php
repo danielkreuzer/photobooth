@@ -56,6 +56,7 @@ class PhotoboothConfiguration implements ConfigurationInterface
                 ->append($this->addIcons())
                 ->append($this->addKeying())
                 ->append($this->addSyncToDrive())
+                ->append($this->addSyncToOneDrive())
                 ->append($this->addRemoteBuzzer())
                 ->append($this->addSlideshow())
                 ->append($this->addTextOnPrint())
@@ -257,6 +258,8 @@ class PhotoboothConfiguration implements ConfigurationInterface
                 ->scalarNode('qrBgColor')->defaultValue('#ffffff')->end()
                 ->booleanNode('print_frame')->defaultValue(false)->end()
                 ->scalarNode('frame')->defaultValue('')->end()
+                ->scalarNode('frame_remote_url')->defaultValue('')->end()
+                ->scalarNode('cups_printer_name')->defaultValue('')->end()
                 ->booleanNode('crop')->defaultValue(false)->end()
                 ->integerNode('crop_width')
                     ->defaultValue(1000)
@@ -291,7 +294,7 @@ class PhotoboothConfiguration implements ConfigurationInterface
             ->children()
                 ->booleanNode('enabled')->defaultValue(true)->end()
                 ->scalarNode('url')->defaultValue('')->end()
-                ->booleanNode('append_filename')->defaultValue(true)->end()
+                ->booleanNode('append_filename')->defaultValue(false)->end()
                 ->booleanNode('custom_text')->defaultValue(false)->end()
                 ->scalarNode('text')->defaultValue('')->end()
                 ->enumNode('result')
@@ -638,6 +641,27 @@ class PhotoboothConfiguration implements ConfigurationInterface
             ->end();
     }
 
+    protected function addSyncToOneDrive(): NodeDefinition
+    {
+        return (new TreeBuilder('synctoonedrive'))->getRootNode()->addDefaultsIfNotSet()
+            ->ignoreExtraKeys()
+            ->children()
+                ->booleanNode('enabled')->defaultValue(false)->end()
+                ->scalarNode('remote')->defaultValue('onedrive')->end()
+                ->scalarNode('target_folder')->defaultValue('photobooth')->end()
+                ->integerNode('interval')
+                    ->defaultValue(60)
+                    ->min(15)
+                    ->max(3600)
+                    ->beforeNormalization()
+                        ->ifString()
+                        ->then(function (string $value): int { return intval($value); })
+                        ->end()
+                    ->end()
+                ->booleanNode('include_thumbs')->defaultValue(false)->end()
+            ->end();
+    }
+
     protected function addKeying(): NodeDefinition
     {
         return (new TreeBuilder('keying'))->getRootNode()->addDefaultsIfNotSet()
@@ -792,6 +816,7 @@ class PhotoboothConfiguration implements ConfigurationInterface
                 ->booleanNode('extend_by_frame')->defaultValue(false)->end()
                 ->booleanNode('simpleExec')->defaultValue(true)->end()
                 ->booleanNode('bsm')->defaultValue(true)->end()
+                ->booleanNode('position_before_countdown')->defaultValue(true)->end()
             ->end();
     }
 
@@ -1258,6 +1283,7 @@ class PhotoboothConfiguration implements ConfigurationInterface
                     ->end()
                 ->booleanNode('take_frame')->defaultValue(true)->end()
                 ->scalarNode('frame')->defaultValue('')->end()
+                ->scalarNode('frame_remote_url')->defaultValue('')->end()
                 ->booleanNode('extend_by_frame')->defaultValue(true)->end()
                 ->integerNode('frame_left_percentage')
                     ->defaultValue(10)
@@ -1528,6 +1554,7 @@ class PhotoboothConfiguration implements ConfigurationInterface
                     ->defaultValue('off')
                     ->end()
                 ->scalarNode('frame')->defaultValue('')->end()
+                ->scalarNode('frame_remote_url')->defaultValue('')->end()
                 ->booleanNode('placeholder')->defaultValue(false)->end()
                 ->integerNode('placeholderposition')
                     ->defaultValue(1)

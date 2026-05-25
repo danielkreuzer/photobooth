@@ -558,6 +558,13 @@ return [
                 PathUtility::getAbsolutePath('private/images/frames'),
             ]
         ],
+        'picture_frame_remote_url' => [
+            'view' => 'advanced',
+            'type' => 'input',
+            'placeholder' => 'https://...',
+            'name' => 'picture[frame_remote_url]',
+            'value' => htmlentities($config['picture']['frame_remote_url'] ?? ''),
+        ],
         'picture_extend_by_frame' => [
             'view' => 'expert',
             'type' => 'checkbox',
@@ -849,6 +856,13 @@ return [
                 PathUtility::getAbsolutePath('resources/img/frames'),
                 PathUtility::getAbsolutePath('private/images/frames'),
             ]
+        ],
+        'collage_frame_remote_url' => [
+            'view' => 'advanced',
+            'type' => 'input',
+            'placeholder' => 'https://...',
+            'name' => 'collage[frame_remote_url]',
+            'value' => htmlentities($config['collage']['frame_remote_url'] ?? ''),
         ],
         'collage_background' => [
             'view' => 'expert',
@@ -1401,6 +1415,11 @@ return [
             'name' => 'preview[asBackground]',
             'value' => $config['preview']['asBackground'],
         ],
+        'preview_position_before_countdown' => [
+            'type' => 'checkbox',
+            'name' => 'preview[position_before_countdown]',
+            'value' => $config['preview']['position_before_countdown'],
+        ],
         'preview_showFrame' => [
             'type' => 'checkbox',
             'name' => 'preview[showFrame]',
@@ -1647,6 +1666,20 @@ return [
                 PathUtility::getAbsolutePath('resources/img/frames'),
                 PathUtility::getAbsolutePath('private/images/frames'),
             ]
+        ],
+        'print_frame_remote_url' => [
+            'view' => 'advanced',
+            'type' => 'input',
+            'placeholder' => 'https://...',
+            'name' => 'print[frame_remote_url]',
+            'value' => htmlentities($config['print']['frame_remote_url'] ?? ''),
+        ],
+        'print_cups_printer_name' => [
+            'view' => 'advanced',
+            'type' => 'input',
+            'placeholder' => 'e.g. Citizen_CZ-01',
+            'name' => 'print[cups_printer_name]',
+            'value' => htmlentities($config['print']['cups_printer_name'] ?? ''),
         ],
         'print_crop' => [
             'view' => 'expert',
@@ -2385,6 +2418,47 @@ return [
             'range_max' => 600,
             'range_step' => 1,
             'unit' => 'seconds',
+        ],
+    ],
+    'synctoonedrive' => [
+        'platform' => 'linux',
+        'view' => 'advanced',
+        'synctoonedrive_enabled' => [
+            'view' => 'basic',
+            'type' => 'checkbox',
+            'name' => 'synctoonedrive[enabled]',
+            'value' => $config['synctoonedrive']['enabled'],
+        ],
+        'synctoonedrive_remote' => [
+            'view' => 'basic',
+            'type' => 'input',
+            'placeholder' => $defaultConfig['synctoonedrive']['remote'],
+            'name' => 'synctoonedrive[remote]',
+            'value' => htmlentities($config['synctoonedrive']['remote'] ?? ''),
+        ],
+        'synctoonedrive_target_folder' => [
+            'view' => 'basic',
+            'type' => 'input',
+            'placeholder' => $defaultConfig['synctoonedrive']['target_folder'],
+            'name' => 'synctoonedrive[target_folder]',
+            'value' => htmlentities($config['synctoonedrive']['target_folder'] ?? ''),
+        ],
+        'synctoonedrive_interval' => [
+            'view' => 'advanced',
+            'type' => 'range',
+            'placeholder' => $defaultConfig['synctoonedrive']['interval'],
+            'name' => 'synctoonedrive[interval]',
+            'value' => $config['synctoonedrive']['interval'],
+            'range_min' => 15,
+            'range_max' => 3600,
+            'range_step' => 1,
+            'unit' => 'seconds',
+        ],
+        'synctoonedrive_include_thumbs' => [
+            'view' => 'expert',
+            'type' => 'checkbox',
+            'name' => 'synctoonedrive[include_thumbs]',
+            'value' => $config['synctoonedrive']['include_thumbs'],
         ],
     ],
     'get_request' => [
