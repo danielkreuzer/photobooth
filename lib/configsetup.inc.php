@@ -1674,6 +1674,13 @@ return [
             'name' => 'print[frame_remote_url]',
             'value' => htmlentities($config['print']['frame_remote_url'] ?? ''),
         ],
+        'print_cups_printer_name' => [
+            'view' => 'advanced',
+            'type' => 'input',
+            'placeholder' => 'e.g. Citizen_CZ-01',
+            'name' => 'print[cups_printer_name]',
+            'value' => htmlentities($config['print']['cups_printer_name'] ?? ''),
+        ],
         'print_crop' => [
             'view' => 'expert',
             'type' => 'checkbox',

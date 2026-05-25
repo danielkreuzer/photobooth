@@ -1482,6 +1482,63 @@ const photoBooth = (function () {
         });
     });
 
+    const printerRecoverButton = $('.printer-recover-button');
+    let printerStatusInterval = null;
+
+    const checkPrinterStatus = function () {
+        if (!printerRecoverButton.length) {
+            return;
+        }
+        $.ajax({
+            method: 'GET',
+            url: environment.publicFolders.api + '/printerStatus.php',
+            dataType: 'json',
+            success: (data) => {
+                if (data.enabled && data.paused) {
+                    printerRecoverButton.removeClass('hidden');
+                } else {
+                    printerRecoverButton.addClass('hidden');
+                }
+            },
+            error: () => {
+                printerRecoverButton.addClass('hidden');
+            }
+        });
+    };
+
+    if (printerRecoverButton.length) {
+        checkPrinterStatus();
+        printerStatusInterval = setInterval(checkPrinterStatus, 30000);
+    }
+
+    printerRecoverButton.on('click', function (e) {
+        e.preventDefault();
+        photoboothTools.overlay.showWaiting(photoboothTools.getTranslation('wait_message'));
+        $.ajax({
+            method: 'POST',
+            url: environment.publicFolders.api + '/printerResume.php',
+            dataType: 'json',
+            success: (data) => {
+                if (data.success) {
+                    photoboothTools.overlay.showSuccess(photoboothTools.getTranslation('printerResumed'));
+                    printerRecoverButton.addClass('hidden');
+                } else {
+                    photoboothTools.overlay.showError(photoboothTools.getTranslation('printerResumeError'));
+                }
+                setTimeout(function () {
+                    photoboothTools.overlay.close();
+                    checkPrinterStatus();
+                }, 2000);
+            },
+            error: () => {
+                photoboothTools.overlay.showError(photoboothTools.getTranslation('error'));
+                setTimeout(function () {
+                    photoboothTools.overlay.close();
+                }, 2000);
+            }
+        });
+    });
+
     api.handleButtonPressWhileTakingPic = function () {
         if (api.nextCollageNumber > 0) {
             const btnCollageNext = $('#btnCollageNext');

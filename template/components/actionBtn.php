@@ -36,4 +36,7 @@ if ($config['button']['show_cups']) {
 if ($config['button']['show_printUnlock']) {
     echo ComponentUtility::renderButton('reset_lock', $config['icons']['print'], 'print-unlock-button', true, $printManager->isPrintLocked() ? [] : ['class' => 'hidden']);
 }
+if (!empty($config['print']['cups_printer_name'])) {
+    echo ComponentUtility::renderButton('printerRecover', $config['icons']['print'], 'printer-recover-button', true, ['class' => 'hidden']);
+}
 echo '</div>';

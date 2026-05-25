@@ -259,6 +259,7 @@ class PhotoboothConfiguration implements ConfigurationInterface
                 ->booleanNode('print_frame')->defaultValue(false)->end()
                 ->scalarNode('frame')->defaultValue('')->end()
                 ->scalarNode('frame_remote_url')->defaultValue('')->end()
+                ->scalarNode('cups_printer_name')->defaultValue('')->end()
                 ->booleanNode('crop')->defaultValue(false)->end()
                 ->integerNode('crop_width')
                     ->defaultValue(1000)
